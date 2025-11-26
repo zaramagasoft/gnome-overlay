@@ -86,7 +86,27 @@ fn main() {
             gpu_temp,
             gpu_uso,
         );
-        label_clone.set_text(&metrics);
+        //label_clone.set_text(&metrics);
+        label_clone.set_markup(&metrics);
+        // Puedes usar códigos hexadecimales o nombres de color.
+/* let red_start = "<span foreground='red'>";
+let green_start = "<span foreground='green'>";
+let end_span = "</span>"; // Cierra la etiqueta
+
+let metrics = format!(
+    "{red_start}CPU: {:.1}%{end_span}\n{green_start}MEM: {:.1}%{end_span}\nGPU_temp: {:.1} Cº\nGPU_%: {:.1} \nALB1122 OVERLAY",
+    cpu,
+    mem,
+    gpu_temp,
+    gpu_uso,
+    // Usamos los nombres de las variables que definimos arriba
+    red_start = red_start, 
+    green_start = green_start,
+    end_span = end_span,
+); */
+
+// NOTA: Esta variable 'metrics' debe pasarse a la función de GNOME/GTK 
+// que acepta Pango Markup (a menudo tiene un nombre como 'set_markup').
         glib::ControlFlow::Continue
     });
 
