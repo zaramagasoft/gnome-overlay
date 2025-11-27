@@ -3,7 +3,7 @@ use std::str;
 
 #[derive(Debug)]
 pub struct GpuReading {
-    pub sensor_name: String,
+    pub _sensor_name: String,
     pub temperature: Option<f64>,
     pub usage: Option<f64>,
     pub memory_used: Option<f64>,
@@ -13,7 +13,7 @@ pub struct GpuReading {
 impl GpuReading {
     pub fn new() -> Self {
         GpuReading {
-            sensor_name: "NVIDIA GPU".to_string(),
+            _sensor_name: "NVIDIA GPU".to_string(),
             temperature: None,
             usage: None,
             memory_used: None,

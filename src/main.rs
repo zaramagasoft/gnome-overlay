@@ -64,6 +64,15 @@ fn main() {
 
     window.show_all();
 
+    //cerrar b derecho
+     window.connect_button_press_event(|window, event| {
+        if event.button() == 3 {
+            // Botón derecho
+            window.close();
+        }
+        glib::Propagation::Stop
+    });
+
     // Actualizar métricas en tiempo real
     let label_clone = label.clone();
     let cpu_state_clone = Arc::clone(&cpu_state);
@@ -125,7 +134,7 @@ let metrics = format!(
     });
     //println!("{:?}",metrics_gpu);
     //{"gpu_temperature": 29.0, "gpu_usage": 4.0, "gpu_memory_used": 1109.0}
-    println!("🎯 Overlay ejecutándose! Presiona Esc para cerrar.");
+    println!("🎯 Overlay ejecutándose! Presiona btn derecho cerrar.");
     println!("🔥 Para probar CPU: ejecuta 'stress --cpu 4 --timeout 30s'");
     gtk::main();
 }
