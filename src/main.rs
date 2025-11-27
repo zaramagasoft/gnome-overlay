@@ -1,4 +1,6 @@
 mod gpu_datas_smi;
+
+pub mod data_format;
 use gtk::prelude::*;
 use gtk::{ Window, WindowType, Label, Fixed };
 use core::f64;
@@ -6,6 +8,7 @@ use std::sync::{ Arc, Mutex };
 use std::time::Duration;
 use std::collections::HashMap;
 use gpu_datas_smi::get_gpu_data;
+use data_format::DataColor;
 
 // Estado para calcular CPU correctamente
 struct CpuState {
@@ -15,7 +18,6 @@ struct CpuState {
 
 fn main() {
     let mut metrics_gpu: HashMap<String, f64> = HashMap::new();
-    
 
     gtk::init().expect("Failed to initialize GTK.");
 
@@ -46,7 +48,7 @@ fn main() {
     window.set_skip_taskbar_hint(true);
     window.set_skip_pager_hint(true);
     window.set_accept_focus(false);
-    window.set_opacity(0.85);
+    window.set_opacity(0.08);
 
     // Hacerlo tipo dock para mejor compatibilidad
     window.set_type_hint(gtk::gdk::WindowTypeHint::Dock);
@@ -65,7 +67,7 @@ fn main() {
     window.show_all();
 
     //cerrar b derecho
-     window.connect_button_press_event(|window, event| {
+    window.connect_button_press_event(|window, event| {
         if event.button() == 3 {
             // Botón derecho
             window.close();
@@ -86,19 +88,33 @@ fn main() {
             Some(v) => *v,
             None => 0.0,
         };
-        let gpu_uso= metrics_gpu.get("gpu_usage").unwrap_or(&0.0);
+        let gpu_uso = metrics_gpu.get("gpu_usage").unwrap_or(&0.0);
+
+        //intentamos usar data_format
+        let mut data_format_gpu_temp: DataColor = DataColor {
+            valor: gpu_temp,
+            color_rgb: (0, 0, 0),
+            temp: false,
+            label_html: "".to_string(),
+            label: "GpuTemp".to_string(),
+        };
+        data_format_gpu_temp.is_temp();
+
+        let red_start = "<span foreground='red'>";
+        let green_start = "<span foreground='green'>";
+        let end_span = "</span>"; // Cierra la etiqueta
 
         let metrics = format!(
-            "CPU: {:.1}%\nMEM: {:.1}%\nGPU_temp: {:.1} Cº\nGPU_%: {:.1} \nALB1122 OVERLAY",
+            "CPU: {red_start}{:.1}%{end_span}\nMEM: {:.1}%\nGPU_temp: {:.1} Cº\nGPU_%: {:.1} \nALB1122 OVERLAY",
             cpu,
             mem,
             gpu_temp,
-            gpu_uso,
+            gpu_uso
         );
         //label_clone.set_text(&metrics);
         label_clone.set_markup(&metrics);
         // Puedes usar códigos hexadecimales o nombres de color.
-/* let red_start = "<span foreground='red'>";
+        /* let red_start = "<span foreground='red'>";
 let green_start = "<span foreground='green'>";
 let end_span = "</span>"; // Cierra la etiqueta
 
@@ -114,8 +130,8 @@ let metrics = format!(
     end_span = end_span,
 ); */
 
-// NOTA: Esta variable 'metrics' debe pasarse a la función de GNOME/GTK 
-// que acepta Pango Markup (a menudo tiene un nombre como 'set_markup').
+        // NOTA: Esta variable 'metrics' debe pasarse a la función de GNOME/GTK
+        // que acepta Pango Markup (a menudo tiene un nombre como 'set_markup').
         glib::ControlFlow::Continue
     });
 
